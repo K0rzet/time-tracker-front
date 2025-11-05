@@ -79,13 +79,42 @@ export const useAuth = () => {
     },
   })
 
+  const resetPasswordMutation = useMutation({
+    mutationFn: async (data: { email: string }) => {
+      try {
+        const response = await authApi.resetPassword(data)
+        return response.data
+      } catch (error) {
+        const axiosError = error as AxiosError<ErrorResponse>
+        throw new Error(axiosError.response?.data?.message || 'Ошибка при восстановлении пароля')
+      }
+    },
+    onSuccess: () => {
+      notifications.show({
+        title: 'Успешно',
+        message: 'Пароль успешно сброшен. Проверьте вашу почту.',
+        color: 'green',
+      })
+    },
+    onError: (error: Error) => {
+      notifications.show({
+        title: 'Ошибка',
+        message: error.message,
+        color: 'red',
+      })
+    },
+  })
+
   return {
     login: loginMutation.mutate,
     register: registerMutation.mutate,
     logout: logoutMutation.mutate,
+    resetPassword: resetPasswordMutation.mutate,
     isLoginPending: loginMutation.isPending,
     isRegisterPending: registerMutation.isPending,
+    isResetPasswordPending: resetPasswordMutation.isPending,
     loginError: loginMutation.error?.message,
     registerError: registerMutation.error?.message,
+    resetPasswordError: resetPasswordMutation.error?.message,
   }
 } 

@@ -1,5 +1,5 @@
-import { Container, TextInput, PasswordInput, Button, Paper, Title, Text, Group, Alert } from '@mantine/core'
-import { useState } from 'react'
+import { Container, TextInput, PasswordInput, Button, Paper, Title, Text, Group, Alert, Divider, Stack } from '@mantine/core'
+import { useState, useEffect } from 'react'
 import { useAuth } from '../hooks/useAuth'
 import { Link } from 'react-router-dom'
 import { IconAlertCircle } from '@tabler/icons-react'
@@ -7,11 +7,27 @@ import { IconAlertCircle } from '@tabler/icons-react'
 export function Login() {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
-  const { login, isLoginPending, loginError } = useAuth()
+  const [resetEmail, setResetEmail] = useState('')
+  const [showResetPassword, setShowResetPassword] = useState(false)
+  const { login, isLoginPending, loginError, resetPassword, isResetPasswordPending } = useAuth()
+
+  useEffect(() => {
+    // Проверяем наличие adminRights в localStorage
+    const adminRights = localStorage.getItem('adminRights')
+    setShowResetPassword(adminRights === 'true')
+  }, [])
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
     login({ email, password })
+  }
+
+  const handleResetPassword = (e: React.FormEvent) => {
+    e.preventDefault()
+    if (resetEmail.trim()) {
+      resetPassword({ email: resetEmail })
+      setResetEmail('')
+    }
   }
 
   return (
@@ -43,6 +59,33 @@ export function Login() {
             Войти
           </Button>
         </form>
+
+        {showResetPassword && (
+          <>
+            <Divider my="xl" label="Восстановление пароля" labelPosition="center" />
+            <form onSubmit={handleResetPassword}>
+              <Stack gap="md">
+                <TextInput
+                  label="Email для восстановления"
+                  placeholder="you@example.com"
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                  required
+                />
+                <Button 
+                  type="submit" 
+                  fullWidth 
+                  loading={isResetPasswordPending}
+                  variant="light"
+                  color="blue"
+                >
+                  Восстановить пароль
+                </Button>
+              </Stack>
+            </form>
+          </>
+        )}
+
         <Group justify="center" mt="md">
           <Text size="sm">
             Нет аккаунта?{' '}

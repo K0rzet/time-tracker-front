@@ -46,6 +46,10 @@ export const authApi = {
     }
     return response
   },
+  resetPassword: async (data: { email: string }) => {
+    const response = await api.post('/auth/reset-password', data)
+    return response
+  },
   logout: () => {
     localStorage.removeItem('token')
     return Promise.resolve()
