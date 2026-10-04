@@ -1,8 +1,10 @@
+import { type ReactNode } from 'react'
 import { Card, Text, Group, Button, Menu, ActionIcon, Stack, Switch, TextInput, Textarea, NumberInput } from '@mantine/core'
 import { IconDots, IconTrash, IconEdit, IconCheck, IconX, IconClock } from '@tabler/icons-react'
 import { useEffect, useState } from 'react'
 
 interface TimerCardProps {
+  dragHandle?: ReactNode
   timer: {
     id: string
     name: string
@@ -21,7 +23,7 @@ interface TimerCardProps {
   onStop: (id: string) => void
   onUpdate: (data: { id: string; name?: string; description?: string; elapsed?: number; isPaid?: boolean; isLogged?: boolean }) => void
   onDelete: (id: string) => void
-  calculateElapsedTime: (timer: any) => number
+  calculateElapsedTime: (timer: TimerCardProps['timer']) => number
 }
 
 export function TimerCard({
@@ -32,6 +34,7 @@ export function TimerCard({
   onUpdate,
   onDelete,
   calculateElapsedTime,
+  dragHandle,
 }: TimerCardProps) {
   const [elapsedTime, setElapsedTime] = useState(calculateElapsedTime(timer))
   const [isEditing, setIsEditing] = useState(false)
@@ -131,6 +134,7 @@ export function TimerCard({
   return (
     <Card shadow="sm" padding="lg" radius="md" withBorder>
       <Stack>
+        {isEditing && dragHandle}
         {isEditing ? (
           <>
             <TextInput
@@ -187,7 +191,8 @@ export function TimerCard({
         ) : (
           <>
             <Group justify="space-between" wrap="nowrap">
-              <Text fw={500} size="lg" style={{ flex: 1 }}>
+              {dragHandle}
+              <Text fw={500} size="lg" style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere' }}>
                 {timer.name || 'Без названия'}
               </Text>
               <Menu withinPortal position="bottom-end" shadow="sm">

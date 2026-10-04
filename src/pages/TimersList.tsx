@@ -1,4 +1,6 @@
-import { Container, Title, Button, Grid, Text, Group, Loader } from '@mantine/core'
+import { SortableCards } from '../components/SortableCards'
+import { useSaveOrder } from '../hooks/useSaveOrder'
+import { Container, Title, Button, Text, Group, Loader } from '@mantine/core'
 import { useState } from 'react'
 import { useTimers } from '../hooks/useTimers'
 import { useProject } from '../hooks/useProject'
@@ -16,6 +18,7 @@ export function TimersList() {
   const isMobile = useMediaQuery('(max-width: 768px)')
   const { id: projectId } = useParams()
   
+  const saveTimersOrder = useSaveOrder(`timers/${projectId}`, ['project', projectId])
   const { data: project, isLoading } = useProject(projectId)
   const {
     createTimer,
@@ -41,7 +44,7 @@ export function TimersList() {
           color: 'green',
         })
       }
-    } catch (error) {
+    } catch {
       notifications.show({
         title: 'Ошибка',
         message: 'Не удалось отметить таймеры как оплаченные',
@@ -90,11 +93,11 @@ export function TimersList() {
           У этого проекта пока нет таймеров
         </Text>
       ) : (
-        <Grid gutter={isMobile ? 'xs' : 'md'}>
-          {project.timers.map((timer: Timer) => (
-            <Grid.Col key={timer.id} span={{ base: 12, sm: 6, lg: 4 }}>
+        <SortableCards items={project.timers as Timer[]} label="Таймеры" onReorder={saveTimersOrder}
+          renderCard={(timer, handle) => (
               <TimerCard
                 timer={timer}
+                dragHandle={handle}
                 onPause={() => pauseTimer(timer.id)}
                 onResume={() => resumeTimer(timer.id)}
                 onStop={() => stopTimer(timer.id)}
@@ -102,9 +105,8 @@ export function TimersList() {
                 onDelete={() => deleteTimer(timer.id)}
                 calculateElapsedTime={() => calculateElapsedTime(timer)}
               />
-            </Grid.Col>
-          ))}
-        </Grid>
+          )}
+        />
       )}
 
       <CreateTimerModal

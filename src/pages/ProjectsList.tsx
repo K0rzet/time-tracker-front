@@ -1,4 +1,6 @@
-import { Container, Title, Button, Grid, Text, Group, Select } from '@mantine/core'
+import { SortableCards } from '../components/SortableCards'
+import { useSaveOrder } from '../hooks/useSaveOrder'
+import { Container, Title, Button, Text, Group, Card, UnstyledButton } from '@mantine/core'
 import { useState } from 'react'
 import { useProjects } from '../hooks/useProjects'
 import { ProjectCard } from '../components/ProjectCard'
@@ -38,6 +40,9 @@ export function ProjectsList() {
   } = useProjects()
   const { categories, createCategory, isCreatingCategory } = useCategories()
 
+  const saveProjectsOrder = useSaveOrder('projects', ['projects'])
+  const saveCategoriesOrder = useSaveOrder('categories', ['categories'])
+
   const filteredProjects = selectedCategory
     ? projects?.filter((project: Project) => project.categoryId === selectedCategory)
     : projects
@@ -67,34 +72,35 @@ export function ProjectsList() {
         </Group>
       </Group>
 
-      <Select
-        label="Категория"
-        placeholder="Все категории"
-        data={[
-          { value: '', label: 'Все' },
-          ...(categories?.map(category => ({ 
-            value: category.id, 
-            label: category.name 
-          })) || [])
-        ]}
-        value={selectedCategory}
-        onChange={(value) => setSelectedCategory(value)}
-        clearable
-        mb="md"
+      {!!categories?.length && (
+        <div style={{ marginBottom: 24 }}>
+          <Group justify="space-between" mb="xs">
+            <Text size="sm" fw={500}>Категории</Text>
+            <Button size="xs" variant={!selectedCategory ? 'filled' : 'subtle'} onClick={() => setSelectedCategory(null)}>Все проекты</Button>
+          </Group>
+          <SortableCards items={categories} label="Категории" compact onReorder={saveCategoriesOrder}
+            renderCard={(category, handle) => (
+              <Card withBorder radius="md" padding="xs" bg={selectedCategory === category.id ? 'var(--mantine-color-blue-light)' : undefined}>
+                <Group wrap="nowrap" gap="xs">
+                  {handle}
+                  <UnstyledButton className="category-filter" aria-pressed={selectedCategory === category.id}
+                    onClick={() => setSelectedCategory(selectedCategory === category.id ? null : category.id)}>
+                    <Text size="sm" fw={500}>{category.name}</Text>
+                  </UnstyledButton>
+                </Group>
+              </Card>
+            )}
+          />
+        </div>
+      )}
+      <Text size="xs" c="dimmed" mb="sm">Перетаскивайте карточки за значок ⋮⋮, чтобы изменить порядок.</Text>
+      <SortableCards items={(filteredProjects || []) as Project[]} label="Проекты" onReorder={saveProjectsOrder}
+        renderCard={(project, handle) => (
+          <ProjectCard project={project} dragHandle={handle} onDelete={deleteProject}
+            onEdit={setEditingProject} formatTime={formatTime} />
+        )}
       />
-
-      <Grid gutter={isMobile ? 'xs' : 'md'}>
-        {filteredProjects?.map((project: Project) => (
-          <Grid.Col key={project.id} span={{ base: 12, sm: 6, lg: 4 }}>
-            <ProjectCard
-              project={project}
-              onDelete={deleteProject}
-              onEdit={setEditingProject}
-              formatTime={formatTime}
-            />
-          </Grid.Col>
-        ))}
-      </Grid>
+      {filteredProjects?.length === 0 && <Text c="dimmed" ta="center" mt="lg">В этой категории пока нет проектов</Text>}
 
       <ProjectFormModal
         opened={createModalOpened}

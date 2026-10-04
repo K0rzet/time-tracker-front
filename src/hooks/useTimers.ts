@@ -1,3 +1,4 @@
+import { Timer } from '../types/timer'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { timersApi } from '../services/api'
 import { notifications } from '@mantine/notifications'
@@ -64,15 +65,15 @@ export function useTimers(projectId?: string) {
 
   const updateTimer = useMutation({
     mutationFn: (data: { id: string; name?: string; description?: string; elapsed?: number; isPaid?: boolean; isLogged?: boolean }) => {
-      const { id, elapsed, description, ...updateData } = data
+      const { id, elapsed, ...updateData } = data
       
       // Если указано время, вычисляем новое значение startTime
       if (elapsed !== undefined) {
         // Получаем текущий таймер из кэша или запроса
         let timer;
         if (projectId) {
-          const project = queryClient.getQueryData(['project', projectId]) as any
-          timer = project?.timers?.find((t: any) => t.id === id)
+          const project = queryClient.getQueryData<{ timers: Timer[] }>(['project', projectId])
+          timer = project?.timers?.find((t: Timer) => t.id === id)
         }
         
         if (timer) {
@@ -144,7 +145,7 @@ export function useTimers(projectId?: string) {
     },
   })
 
-  const calculateElapsedTime = (timer: any) => {
+  const calculateElapsedTime = (timer: Pick<Timer, 'startTime' | 'endTime' | 'totalPause' | 'isPaused' | 'pausedAt'>) => {
     if (!timer) return 0
     
     const now = new Date()

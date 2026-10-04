@@ -1,8 +1,10 @@
+import { type ReactNode } from 'react'
 import { Card, Text, Group, ActionIcon, Menu, Stack, Badge } from '@mantine/core'
 import { IconDots, IconTrash, IconEdit } from '@tabler/icons-react'
 import { Link } from 'react-router-dom'
 
 interface ProjectCardProps {
+  dragHandle?: ReactNode
   project: {
     id: string
     name: string
@@ -19,7 +21,7 @@ interface ProjectCardProps {
   formatTime: (seconds: number) => string
 }
 
-export function ProjectCard({ project, onDelete, onEdit, formatTime }: ProjectCardProps) {
+export function ProjectCard({ project, onDelete, onEdit, formatTime, dragHandle }: ProjectCardProps) {
   const isProjectPaid = project.timers && project.timers.length > 0 && 
     project.timers.every(timer => timer.isPaid)
 
@@ -40,10 +42,11 @@ export function ProjectCard({ project, onDelete, onEdit, formatTime }: ProjectCa
     >
       <Stack justify="space-between" h="100%">
         <div>
-          <Group justify="space-between" mb="xs">
-            <Stack gap="xs">
+          <Group justify="space-between" mb="xs" wrap="nowrap">
+            {dragHandle}
+            <Stack gap="xs" style={{ flex: 1, minWidth: 0 }}>
               <Group>
-                <Text fw={500} size="lg">
+                <Text fw={500} size="lg" style={{ overflowWrap: 'anywhere' }}>
                   {project.name}
                 </Text>
                 {project.timers && project.timers.length > 0 && (
