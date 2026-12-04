@@ -30,4 +30,4 @@ VITE_API_URL=http://localhost:3123 yarn build
 
 ## Вклад команды
 
-Илья Буторин работал над учётом оплаты и статистикой ([изменение логики оплаты](https://github.com/K0rzet/time-tracker-front/commit/51694edc0d917ab6843caaf20bab53b7aff0c0d4)). Сортировку карточек реализовал [AstashevaAG](https://github.com/K0rzet/time-tracker-front/commit/bde99634c86c3869a8b992edfce6009225a57328); серверную проверку порядка покрывают [тесты API](https://github.com/K0rzet/time-tracker-back/blob/main/src/ordering/ordering.service.spec.ts).
+Илья Буторин добавил отметку оплаты таймеров и отображение статуса в отчёте ([клиент](https://github.com/K0rzet/time-tracker-front/commit/523c82f5e6b5bc0141c477db1974e1271081394f)), а также расчёт оплаченного и неоплаченного времени ([API](https://github.com/K0rzet/time-tracker-back/commit/967fc428e1f500084bfe3c38e6adc9448f942a34)). Сортировку карточек реализовал [AstashevaAG](https://github.com/K0rzet/time-tracker-front/commit/bde99634c86c3869a8b992edfce6009225a57328); серверную проверку порядка покрывают [тесты API](https://github.com/K0rzet/time-tracker-back/blob/main/src/ordering/ordering.service.spec.ts).
